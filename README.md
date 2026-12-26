@@ -20,4 +20,8 @@ npm run dev
 
 Open the local URL printed by Next.js, usually <http://localhost:3000>. Keep the Terminal window open while using the app; press `Control+C` there to stop it.
 
+## Updating later
+
+Stop the app with `Control+C`, then rerun the same archive-download command above. It downloads the latest `main` source and reinstalls the locked dependencies. The archive does not contain `data/` or `statements/`, so each user's local database and uploaded statements are preserved. This refreshes files in place; it does not create a Git remote or support local source edits.
+
 Each copy stores its own database in `data/` and uploaded statements in `statements/`. Those folders are intentionally git-ignored. Do not include them when sharing the app source unless you intend to share that user's financial data.
