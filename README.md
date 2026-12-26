@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Statement Desk
 
-## Getting Started
+## Set up on a new Mac
 
-First, run the development server:
+Copy the app source folder to the Mac, open Terminal in that folder, and run:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+./setup-mac.sh
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The script checks for Apple's Command Line Tools, installs Homebrew if needed, installs Node.js if it is missing or older than 22, installs the locked npm dependencies, and checks that SQLite loads. If Command Line Tools were missing, complete the macOS installer and run the script again.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+An internet connection is required for first-time setup. When sharing a copy, omit `node_modules/`, `.next/`, `data/`, and `statements/`; each user's database and uploaded financial statements should remain local.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+After setup, start the app from the project folder:
 
-## Learn More
+```sh
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open the local URL printed by Next.js, usually <http://localhost:3000>. Keep the Terminal window open while using the app; press `Control+C` there to stop it.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Each copy stores its own database in `data/` and uploaded statements in `statements/`. Those folders are intentionally git-ignored. Do not include them when sharing the app source unless you intend to share that user's financial data.

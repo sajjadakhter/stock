@@ -1,5 +1,5 @@
 {
-  "name": "next-scaffold",
+  "name": "statement-desk",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,9 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "better-sqlite3": "^13.0.3",
+    "mammoth": "^1.13.1",
     "next": "16.3.3",
+    "pdf-parse": "^1.1.1",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
