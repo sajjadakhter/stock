@@ -2,13 +2,13 @@
 
 ## Set up on a new Mac
 
-Copy the app source folder to the Mac, open Terminal in that folder, and run:
+Open Terminal and run this single command:
 
-```sh
-./setup-mac.sh
+```bash
+if [ ! -d "$HOME/stock/.git" ]; then git clone https://github.com/sajjadakhter/stock.git "$HOME/stock"; fi && cd "$HOME/stock" && ./setup-mac.sh
 ```
 
-The script checks for Apple's Command Line Tools, installs Homebrew if needed, installs Node.js if it is missing or older than 22, installs the locked npm dependencies, and checks that SQLite loads. If Command Line Tools were missing, complete the macOS installer and run the script again.
+If the Mac asks to install Apple's Command Line Tools, finish that installer and run the same command again. The setup script installs Homebrew if needed, installs Node.js if it is missing or older than 22, installs the locked npm dependencies, and checks that SQLite loads. If the GitHub repository is private, give the client collaborator access first.
 
 An internet connection is required for first-time setup. When sharing a copy, omit `node_modules/`, `.next/`, `data/`, and `statements/`; each user's database and uploaded financial statements should remain local.
 
