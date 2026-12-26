@@ -12,7 +12,7 @@ If the Mac asks to install Apple's Command Line Tools, finish that installer and
 
 An internet connection is required for first-time setup. When sharing a copy, omit `node_modules/`, `.next/`, `data/`, and `statements/`; each user's database and uploaded financial statements should remain local.
 
-After setup, start the app from the project folder:
+After setup, open a new Terminal window so the Homebrew PATH is loaded, then start the app from the project folder:
 
 ```sh
 npm run dev
