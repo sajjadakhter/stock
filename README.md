@@ -2,13 +2,13 @@
 
 ## Set up on a new Mac
 
-Open Terminal and run this single command:
+Open Terminal and run this single command (no Git required):
 
 ```bash
-if [ ! -d "$HOME/stock/.git" ]; then git clone https://github.com/sajjadakhter/stock.git "$HOME/stock"; fi && cd "$HOME/stock" && ./setup-mac.sh
+set -o pipefail && mkdir -p "$HOME/stock" && curl -fsSL https://github.com/sajjadakhter/stock/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C "$HOME/stock" && cd "$HOME/stock" && ./setup-mac.sh
 ```
 
-If the Mac asks to install Apple's Command Line Tools, finish that installer and run the same command again. The setup script installs Homebrew if needed, installs Node.js if it is missing or older than 22, installs the locked npm dependencies, and checks that SQLite loads. If the GitHub repository is private, give the client collaborator access first.
+This archive-download command requires the GitHub repository to be public. If the Mac asks to install Apple's Command Line Tools, finish that installer and run the same command again. The setup script installs Homebrew if needed, installs Node.js if it is missing or older than 22, installs the locked npm dependencies, and checks that SQLite loads. For a private repository, the client must first sign in to GitHub and download the source ZIP in a browser, or use an authenticated Git setup.
 
 An internet connection is required for first-time setup. When sharing a copy, omit `node_modules/`, `.next/`, `data/`, and `statements/`; each user's database and uploaded financial statements should remain local.
 
