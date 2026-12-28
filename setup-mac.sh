@@ -16,55 +16,73 @@ if ! xcode-select -p >/dev/null 2>&1; then
   exit 1
 fi
 
-brew_path=""
-if command -v brew >/dev/null 2>&1; then
-  brew_path="$(command -v brew)"
-elif [[ -x /opt/homebrew/bin/brew ]]; then
-  brew_path="/opt/homebrew/bin/brew"
-elif [[ -x /usr/local/bin/brew ]]; then
-  brew_path="/usr/local/bin/brew"
-else
-  echo "Installing Homebrew..."
-  install_script="$(mktemp "${TMPDIR:-/tmp}/statement-desk-homebrew.XXXXXX")"
-  trap 'rm -f "$install_script"' EXIT
-  curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$install_script"
-  /bin/bash "$install_script"
-  rm -f "$install_script"
-  trap - EXIT
+node_bin_dir="$HOME/.local/share/statement-desk/node-current/bin"
+node_is_usable=false
+if command -v node >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+  node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
+  if (( node_major >= 22 )); then
+    node_is_usable=true
+  fi
+fi
 
-  if command -v brew >/dev/null 2>&1; then
-    brew_path="$(command -v brew)"
-  elif [[ -x /opt/homebrew/bin/brew ]]; then
-    brew_path="/opt/homebrew/bin/brew"
-  elif [[ -x /usr/local/bin/brew ]]; then
-    brew_path="/usr/local/bin/brew"
-  else
-    echo "Homebrew installation finished, but its executable was not found. Restart Terminal and run this script again." >&2
+if [[ "$node_is_usable" != true ]]; then
+  case "$(uname -m)" in
+    arm64) node_arch="arm64" ;;
+    x86_64) node_arch="x64" ;;
+    *)
+      echo "Unsupported Mac architecture: $(uname -m)." >&2
+      exit 1
+      ;;
+  esac
+
+  echo "Installing the official Node.js 22 runtime for macOS ($node_arch)..."
+  node_url="https://nodejs.org/dist/latest-v22.x"
+  install_root="$HOME/.local/share/statement-desk"
+  mkdir -p "$install_root"
+  temp_dir="$(mktemp -d "$install_root/.node-install.XXXXXX")"
+  trap 'rm -rf "$temp_dir"' EXIT
+  curl --proto '=https' --tlsv1.2 -fsSL "$node_url/SHASUMS256.txt" -o "$temp_dir/SHASUMS256.txt"
+  archive_name="$(awk -v arch="$node_arch" '$2 ~ ("-darwin-" arch "\\.tar\\.gz$") { print $2; exit }' "$temp_dir/SHASUMS256.txt")"
+  if [[ -z "$archive_name" ]]; then
+    echo "Could not find the official Node.js archive for macOS ($node_arch)." >&2
     exit 1
   fi
-fi
-
-brew_prefix="$("$brew_path" --prefix)"
-path_line="export PATH=\"$brew_prefix/bin:$brew_prefix/sbin:\$PATH\""
-profile="$HOME/.zprofile"
-if ! grep -Fqx "$path_line" "$profile" 2>/dev/null; then
-  printf '\n# Homebrew tools added by Statement Desk setup\n%s\n' "$path_line" >> "$profile"
-fi
-export PATH="$brew_prefix/bin:$brew_prefix/sbin:$PATH"
-
-if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
-  "$brew_path" install node
-else
-  node_major="$(node -p 'Number(process.versions.node.split(".")[0])')"
-  if (( node_major < 22 )); then
-    echo "Node.js 22 or newer is required; installing the current Homebrew Node.js."
-    "$brew_path" install node
+  expected_checksum="$(awk -v name="$archive_name" '$2 == name { print $1; exit }' "$temp_dir/SHASUMS256.txt")"
+  if [[ -z "$expected_checksum" ]]; then
+    echo "Could not find the official checksum for $archive_name." >&2
+    exit 1
   fi
+  runtime_version="${archive_name#node-}"
+  runtime_version="${runtime_version%%-darwin-*}"
+  runtime_dir="$install_root/node-$runtime_version"
+  if [[ ! -x "$runtime_dir/bin/node" || ! -x "$runtime_dir/bin/npm" ]]; then
+    curl --proto '=https' --tlsv1.2 -fsSL "$node_url/$archive_name" -o "$temp_dir/$archive_name"
+    actual_checksum="$(shasum -a 256 "$temp_dir/$archive_name" | awk '{ print $1 }')"
+    if [[ "$actual_checksum" != "$expected_checksum" ]]; then
+      echo "Node.js download checksum did not match the official checksum." >&2
+      exit 1
+    fi
+    mkdir "$temp_dir/runtime"
+    tar -xzf "$temp_dir/$archive_name" --strip-components=1 -C "$temp_dir/runtime"
+    if [[ ! -x "$temp_dir/runtime/bin/node" || ! -x "$temp_dir/runtime/bin/npm" ]]; then
+      echo "The downloaded Node.js archive is missing node or npm." >&2
+      exit 1
+    fi
+    mv "$temp_dir/runtime" "$runtime_dir"
+  fi
+  ln -sfn "$runtime_dir" "$install_root/node-current"
+  export PATH="$node_bin_dir:$PATH"
+  path_line='export PATH="$HOME/.local/share/statement-desk/node-current/bin:$PATH"'
+  profile="$HOME/.zprofile"
+  if ! grep -Fqx "$path_line" "$profile" 2>/dev/null; then
+    printf '\n# Node.js added by Statement Desk setup\n%s\n' "$path_line" >> "$profile"
+  fi
+  rm -rf "$temp_dir"
+  trap - EXIT
 fi
 
-export PATH="$brew_prefix/bin:$brew_prefix/sbin:$PATH"
 if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
-  echo "Node.js and npm were not found after Homebrew installation." >&2
+  echo "Node.js and npm are required but were not found." >&2
   exit 1
 fi
 

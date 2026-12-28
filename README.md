@@ -8,11 +8,11 @@ Open Terminal and run this single command (no Git required):
 curl -fsSL https://raw.githubusercontent.com/sajjadakhter/stock/main/install-mac.sh -o /tmp/statement-desk-install.sh && /bin/bash /tmp/statement-desk-install.sh
 ```
 
-The repository must be public. This downloads only the bootstrap script; it downloads the source archive and runs the setup script itself. It logs output to `~/statement-desk-setup.log` and prints a copyable summary on success or failure. If the Mac asks to install Apple's Command Line Tools, finish that installer and run the same command again.
+The repository must be public. This downloads only the bootstrap script; it downloads the source archive and runs the setup script itself. It installs Node.js in your home folder, so Homebrew is not required and both Intel and Apple Silicon Macs are supported. It logs output to `~/statement-desk-setup.log` and prints a copyable summary on success or failure. If the Mac asks to install Apple's Command Line Tools, finish that installer and run the same command again.
 
 An internet connection is required for first-time setup. When sharing a copy, omit `node_modules/`, `.next/`, `data/`, and `statements/`; each user's database and uploaded financial statements should remain local.
 
-After setup, open a new Terminal window so the Homebrew PATH is loaded, then start the app from the project folder:
+After setup, open a new Terminal window so the Node.js PATH is loaded, then start the app from the project folder:
 
 ```sh
 npm run dev
